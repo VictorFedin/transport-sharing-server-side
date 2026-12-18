@@ -1,27 +1,15 @@
 import { NestFactory } from '@nestjs/core';
 import { AppModule } from './app.module.js';
 import { EnvService } from './config/env.service.js';
-import { ValidationPipe, VersioningType } from '@nestjs/common';
-import { HttpExceptionFilter } from './config/filter/http-exception.filter.js';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
+import { configureApp } from './config/setup/configure-app.js';
 
 async function bootstrap() {
   const app = await NestFactory.create(AppModule);
   const env = app.get(EnvService);
 
-  app.useGlobalPipes(
-    new ValidationPipe({
-      whitelist: true,
-      transform: true,
-      forbidNonWhitelisted: true,
-    }),
-  );
-  app.useGlobalFilters(new HttpExceptionFilter());
-  app.setGlobalPrefix('/api');
-  app.enableVersioning({
-    type: VersioningType.URI,
-    defaultVersion: '1',
-  });
+  configureApp(app);
+
   app.enableShutdownHooks();
 
   const swaggerDocument = new DocumentBuilder()
